@@ -12,6 +12,10 @@
 				<template #prefix><FeatherIcon name="download" class="w-4" /></template>
 				{{ __("Install") }}
 			</Button>
+			<Button variant="subtle" @click="shareLink" class="py-5 w-full mt-2">
+				<template #prefix><FeatherIcon name="share-2" class="w-4" /></template>
+				{{ copied ? __("Link copied") : __("Share link") }}
+			</Button>
 		</template>
 	</Dialog>
 
@@ -95,6 +99,19 @@ window.addEventListener("appinstalled", () => {
 	showDialog.value = false
 	deferredPrompt.value = null
 })
+
+// Zexton: send the app's link to a phone (WhatsApp, email ...) and install it there
+const copied = ref(false)
+const appLink = `${window.location.origin}/hrms`
+async function shareLink() {
+	if (navigator.share) {
+		try { await navigator.share({ title: __("Zexton HR"), text: __("Install Zexton HR on your phone"), url: appLink }) } catch (e) {}
+		return
+	}
+	await navigator.clipboard.writeText(appLink)
+	copied.value = true
+	setTimeout(() => (copied.value = false), 2000)
+}
 
 async function install() {
 	deferredPrompt.value.prompt()

@@ -34,5 +34,8 @@ import { inject, ref } from "vue"
 import { Dialog } from "frappe-ui"
 
 const session = inject("$session")
-const showDialog = ref(true)
+// Zexton: an admin / office user has no Employee record of their own: open Zexton HR on the desk instead
+const isDeskUser = document.cookie.split("; ").includes("system_user=yes")
+if (isDeskUser) window.location.replace("/desk")
+const showDialog = ref(!isDeskUser)
 </script>
